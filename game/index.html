@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANTERNFALL — The Sunken Labyrinth</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" width="1280" height="800" aria-label="Lanternfall maze game"></canvas>
+  <div id="touchpad" aria-hidden="true">
+    <button data-dir="up" class="tbtn t-up">▲</button>
+    <button data-dir="left" class="tbtn t-left">◀</button>
+    <button data-dir="down" class="tbtn t-down">▼</button>
+    <button data-dir="right" class="tbtn t-right">▶</button>
+    <button data-dir="dash" class="tbtn t-dash">DASH</button>
+  </div>
+  <p id="fallback">LANTERNFALL needs JavaScript and a keyboard or touch. Move with WASD or arrow keys, collect every Sun Shard, then escape through the golden gate.</p>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

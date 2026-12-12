@@ -22,6 +22,33 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// LANTERNFALL hand-in guard: the sunken labyrinth only ships when its page
+// and its lantern-lit evidence shots are actually beside this file. This
+// reads nothing into the dossier; it just refuses a hollow hand-in early,
+// with a message that names what a depth-diver would go looking for.
+function lanternfallPreflight(root: string): void {
+  const pagePath = join(root, 'game', 'index.html');
+  if (!existsSync(pagePath) || !lstatSync(pagePath).isFile()) {
+    throw new Error('LANTERNFALL pre-flight: game/index.html is missing, so there is no labyrinth to descend into.');
+  }
+  const shotsPath = join(root, 'screenshots');
+  if (!existsSync(shotsPath) || !lstatSync(shotsPath).isDirectory()) {
+    throw new Error('LANTERNFALL pre-flight: screenshots/ is missing, so the judge gets no lantern-lit view of the maze.');
+  }
+  const lanternShots = readdirSync(shotsPath, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && !entry.name.startsWith('.') && /\.(?:jpe?g|png)$/i.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+  if (lanternShots.length < 3 || lanternShots.length > 4) {
+    throw new Error(
+      `LANTERNFALL pre-flight: expected 3 or 4 screenshots of the descent, found ${lanternShots.length}` +
+        (lanternShots.length > 0 ? ` (${lanternShots.join(', ')})` : '') +
+        '.',
+    );
+  }
+}
+lanternfallPreflight(here);
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
